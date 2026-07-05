@@ -1,0 +1,29 @@
+# Virtual Environments
+venv/
+.venv/
+ENV/
+env/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDEs & System Files
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+load_output.log
+
+# Local Environment Settings
+.env
+.env.*
