@@ -5,7 +5,7 @@ PG_USER = os.getenv('PGUSER', 'postgres')
 PG_PASSWORD = os.getenv('PGPASSWORD', 'Harsha@1315')
 PG_HOST = os.getenv('PGHOST', 'localhost')
 PG_PORT = os.getenv('PGPORT', '5432')
-PG_DATABASE = os.getenv('PGDATABASE', 'nifty100')
+PG_DATABASE = os.getenv('PGDATABASE', 'b100_intelligence')
 
 from urllib.parse import quote_plus
 password = quote_plus(PG_PASSWORD)

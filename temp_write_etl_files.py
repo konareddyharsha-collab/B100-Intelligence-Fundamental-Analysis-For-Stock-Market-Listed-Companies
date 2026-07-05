@@ -520,7 +520,7 @@ PG_USER = os.getenv('PGUSER', 'postgres')
 PG_PASSWORD = os.getenv('PGPASSWORD', 'Harsha@1315')
 PG_HOST = os.getenv('PGHOST', 'localhost')
 PG_PORT = os.getenv('PGPORT', '5432')
-PG_DATABASE = os.getenv('PGDATABASE', 'nifty100')
+PG_DATABASE = os.getenv('PGDATABASE', 'b100_intelligence')
 MAINTENANCE_DB = os.getenv('PGMAINTENANCE_DB', 'postgres')
 
 
@@ -793,6 +793,40 @@ def load_dim_company(conn):
         sector_map = pd.read_csv(Path('data/sector_mapping.csv'), dtype=str).rename(columns={'sector_name': 'sector'})
         companies = companies.merge(sector_map[['sector', 'sector_id']], how='left', on='sector')
     companies['sector_id'] = companies['sector_id'].astype(pd.Int64Dtype())
+
+    fact_symbol_sources = [
+        Path('data/clean/balancesheet.csv'),
+        Path('data/clean/profitandloss.csv'),
+        Path('data/clean/cashflow.csv'),
+        Path('data/clean/documents.csv'),
+    ]
+    fact_symbols = set()
+    for path in fact_symbol_sources:
+        df = pd.read_csv(path, dtype=str)
+        if 'symbol' in df.columns:
+            fact_symbols.update(df['symbol'].dropna().astype(str).tolist())
+        if 'company_id' in df.columns:
+            fact_symbols.update(df['company_id'].dropna().astype(str).tolist())
+    missing_symbols = sorted(fact_symbols - set(companies['symbol'].astype(str).dropna().tolist()))
+    if missing_symbols:
+        placeholders = pd.DataFrame([
+            {
+                'symbol': symbol,
+                'company_name': symbol,
+                'sector_id': pd.NA,
+                'sub_sector': None,
+                'company_logo': None,
+                'website': None,
+                'nse_url': None,
+                'bse_url': None,
+                'face_value': None,
+                'book_value': None,
+                'about_company': None,
+            }
+            for symbol in missing_symbols
+        ])
+        companies = pd.concat([companies, placeholders], ignore_index=True)
+        print(f'Added {len(placeholders)} placeholder dim_company rows for missing symbols: {missing_symbols}')
 
     output_columns = [
         'symbol',

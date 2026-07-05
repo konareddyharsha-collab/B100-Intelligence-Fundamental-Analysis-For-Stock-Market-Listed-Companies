@@ -1,8 +1,8 @@
-# Nifty 100 Financial Intelligence Dashboard ETL Pipeline
+# B100 Intelligence Fundamental Analysis For Stock Market Listed Companies
 
-This project contains the complete End-to-End ETL (Extract, Transform, Load) pipeline for building a PostgreSQL-based Data Warehouse that powers the **Nifty 100 Financial Intelligence Dashboard**.
+This project contains the complete End-to-End ETL (Extract, Transform, Load) pipeline for building a PostgreSQL-based Data Warehouse that powers the **B100 Intelligence Fundamental Analysis Dashboard**.
 
-The data model extracts raw financial metrics (from Excel sources or SQL inserts) of Nifty 100 companies, performs data cleansing and normalization, structures it into a Dimensional Data Model (Star Schema), and loads it into a PostgreSQL data warehouse. This data warehouse is designed to directly connect with Power BI to generate financial insights.
+The data model extracts raw financial metrics (from Excel sources or SQL inserts) of listed companies, performs data cleansing and normalization, structures it into a Dimensional Data Model (Star Schema), and loads it into a PostgreSQL data warehouse. This data warehouse is designed to directly connect with Power BI to generate financial insights.
 
 ---
 
@@ -21,16 +21,16 @@ graph TD
 
 ### 📁 Directory Structure
 *   **`etl/`**: Core ETL pipeline scripts.
-    *   [`01_extract_from_mysql.py`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/nifty100/etl/01_extract_from_mysql.py): Extracts raw data from SQL dump or Excel sheets into raw CSVs.
-    *   [`02_clean_and_transform.py`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/nifty100/etl/02_clean_and_transform.py): Cleans financial fields, parses time series labels, normalizes labels, maps sectors, and computes financial ratios.
-    *   [`03_load_to_warehouse.py`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/nifty100/etl/03_load_to_warehouse.py): Sets up the PostgreSQL database schema and views, cleans/types rows, and performs upsert (ON CONFLICT DO UPDATE) operations to the database.
+    *   [`01_extract_from_mysql.py`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/b100_intelligence/etl/01_extract_from_mysql.py): Extracts raw data from SQL dump or Excel sheets into raw CSVs.
+    *   [`02_clean_and_transform.py`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/b100_intelligence/etl/02_clean_and_transform.py): Cleans financial fields, parses time series labels, normalizes labels, maps sectors, and computes financial ratios.
+    *   [`03_load_to_warehouse.py`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/b100_intelligence/etl/03_load_to_warehouse.py): Sets up the PostgreSQL database schema and views, cleans/types rows, and performs upsert (ON CONFLICT DO UPDATE) operations to the database.
 *   **`data/`**: Storage for raw and cleaned datasets.
     *   `data/raw/`: Extracted CSV files and source SQL dumps.
     *   `data/clean/`: Cleaned CSV files ready to be loaded to the database.
     *   `sector_mapping.csv`: Maps stock symbols to industry sectors.
 *   **`warehouse/`**: SQL scripts for the database.
-    *   [`schema.sql`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/nifty100/warehouse/schema.sql): Table definitions.
-    *   [`views.sql`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/nifty100/warehouse/views.sql): SQL Views for Power BI.
+    *   [`schema.sql`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/b100_intelligence/warehouse/schema.sql): Table definitions.
+    *   [`views.sql`](file:///c:/Users/konar/Downloads/2ND%20PROJECT/b100_intelligence/warehouse/views.sql): SQL Views for Power BI.
 *   **`powerbi/`**: Holds 7 Power BI files representing modular sheets of the financial dashboard.
 *   **`ml/`**: Machine learning sub-module for generating credit ratings or financial health scores (e.g. `company_health_score.py`).
 *   **`requirements.txt`**: Python dependencies.
@@ -65,13 +65,13 @@ Ensure you have the following installed:
 *   PostgreSQL Database Server
 
 ### 2. Configure Environment Variables
-The ETL pipeline loads database credentials from environment variables. Set them in your shell or `.env` file (e.g., using python-decouple):
+The ETL pipeline loads database credentials from environment variables. Set them in your shell or `.env` file:
 ```cmd
 set PGUSER=postgres
 set PGPASSWORD=your_password
 set PGHOST=localhost
 set PGPORT=5432
-set PGDATABASE=nifty100
+set PGDATABASE=b100_intelligence
 ```
 
 ### 3. Virtual Environment & Dependencies
@@ -105,7 +105,7 @@ python etl/03_load_to_warehouse.py
 ## 🧼 Code Base Fixes & Improvements
 Several bugs in the original codebase were fixed to ensure execution correctness:
 1.  **Nested String Syntax Error**: Fixed a critical `SyntaxError` in the `temp_write_etl_files.py` string templates where unescaped inner triple quotes (`"""`) were breaking the dictionary compilation.
-2.  **Sector Merge Key Bug**: In `02_clean_and_transform.py`, fixed the sector map merge keys from matching `left_on='symbol'` and `right_on='sector_name'` (which never matched) to correct `on='symbol'`.
+2.  **Sector Merge Logic Bug**: In `02_clean_and_transform.py`, fixed the sector map merge keys from matching `left_on='symbol'` and `right_on='sector_name'` to correct `on='symbol'`.
 3.  **Duplicate Column Drop Bug**: Removed a redundant `df.drop(columns=['sector_name'])` statement that caused a `KeyError` after the column was already renamed to `'sector'`.
 4.  **Database nan to NULL Mapping**: Updated `upsert_dataframe` in `03_load_to_warehouse.py` to cleanly map pandas `np.nan` values to native Python `None` to prevent PostgreSQL `NumericValueOutOfRange` (integer out of range) exceptions.
 5.  **Virtual Environment Restoration**: Recreated a clean local virtual environment `venv` from scratch, resolving broken absolute paths referencing files from a different machine directory structure.
